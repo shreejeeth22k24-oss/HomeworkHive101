@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b4eb35d] - 2026-12-31 15:37:39 IST
+
+- **Progression**: `bb29aef` --> `3217cf2` --> `b4eb35d`
+- **Old Commit Hash**: `bb29aef`
+- **New Commit Hash**: `b4eb35d`
+- **Timestamp (IST)**: `2026-12-31 15:37:39 IST`
+- **Commit Message**: `chore(git): ignore apk, aab, log, and local.properties files`
+
+### Progression Summary
+Updated the root `.gitignore` to ignore `*.apk`, `*.aab`, `*.log`, and `android/local.properties`.
+Keeps the `77.26 MB` built release APK (`apk/HomeworkHive-1.0.0.apk`) and local session logs out of future commits and GitHub size warnings.
+Leaves existing tracked files and the completed EAS Android APK build untouched.
+
+### Keylogger Report
+The newest `.log` file in `setup/keylogger/Windows/logs/` is `2026-12-31__15-03-18.log` (137 bytes, last modified `2026-12-31 15:03:19 IST`).
+Earlier session logs remain in that folder (`2026-12-31__14-04-24.log`, `2026-12-31__13-00-02.log`, `2026-12-31__12-15-19.log`, `2026-12-31__12-00-09.log`, `2026-12-31__11-26-40.log`).
+Keylogger log contents were intentionally **not** read or summarized to avoid exposing potentially sensitive keystrokes.
+No keylogger logs were staged or committed.
+
+---
+
 ## [bb29aef] - 2026-12-31 14:19:42 IST
 
 - **Progression**: `93fdf4f` --> `e86ac72` --> `bb29aef`
