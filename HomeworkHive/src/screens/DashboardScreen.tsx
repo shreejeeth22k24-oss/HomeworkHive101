@@ -1,16 +1,22 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { SAMPLE_ASSIGNMENTS } from '../data/sampleAssignments';
 import { useAppTheme } from '../theme';
-import { RootTabParamList } from '../types';
+import { RootStackParamList, StudentTabParamList } from '../types';
+
+type DashboardNavProp = CompositeNavigationProp<
+  BottomTabNavigationProp<StudentTabParamList, 'Dashboard'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 export function DashboardScreen() {
-  const { colors, spacing, radius, typography } = useAppTheme();
-  const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
+  const { colors, spacing, radius, typography, primaryTapHeight } = useAppTheme();
+  const navigation = useNavigation<DashboardNavProp>();
 
   const pendingCount = SAMPLE_ASSIGNMENTS.filter((a) => a.status !== 'completed').length;
   const completedCount = SAMPLE_ASSIGNMENTS.filter((a) => a.status === 'completed').length;
@@ -43,19 +49,22 @@ export function DashboardScreen() {
         </Text>
         <Pressable
           onPress={() => navigation.navigate('Homework')}
+          accessibilityRole="button"
+          accessibilityLabel="Open Homework"
           style={[
             styles.ctaButton,
             {
+              minHeight: primaryTapHeight,
               backgroundColor: colors.primary,
               borderRadius: radius.md,
               marginTop: spacing.lg,
               paddingVertical: spacing.sm + 2,
-              paddingHorizontal: spacing.lg,
+              paddingHorizontal: spacing.xl,
             },
           ]}
         >
-          <Text style={[typography.bodyMedium, { color: colors.primaryText }]}>Open Homework</Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.primaryText} />
+          <Text style={[typography.button, { color: colors.primaryText }]}>Open Homework</Text>
+          <Ionicons name="arrow-forward" size={20} color={colors.primaryText} />
         </Pressable>
       </View>
 
@@ -96,8 +105,9 @@ export function DashboardScreen() {
         </View>
 
         {upcoming.map((item) => (
-          <View
+          <Pressable
             key={item.id}
+            onPress={() => navigation.navigate('AssignmentDetail', { assignmentId: item.id })}
             style={[
               styles.itemCard,
               {
@@ -115,7 +125,8 @@ export function DashboardScreen() {
                 {item.subject.name} · {item.dueLabel}
               </Text>
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+          </Pressable>
         ))}
       </View>
     </ScrollView>

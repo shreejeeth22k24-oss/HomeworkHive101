@@ -1,12 +1,16 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 
 import { SAMPLE_ASSIGNMENTS } from '../data/sampleAssignments';
 import { useAppTheme } from '../theme';
-import { Assignment } from '../types';
+import { Assignment, RootStackParamList } from '../types';
 
 export function ScheduleScreen() {
-  const { colors, spacing, radius, typography } = useAppTheme();
+  const { colors, spacing, radius, typography, tapTargets } = useAppTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const grouped = useMemo(() => {
     const map = new Map<string, Assignment[]>();
@@ -27,11 +31,13 @@ export function ScheduleScreen() {
         <View key={date} style={{ gap: spacing.sm }}>
           <Text style={[typography.label, { color: colors.textSecondary }]}>{date}</Text>
           {items.map((item) => (
-            <View
+            <Pressable
               key={item.id}
+              onPress={() => navigation.navigate('AssignmentDetail', { assignmentId: item.id })}
               style={[
                 styles.row,
                 {
+                  minHeight: tapTargets.listRow,
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
                   borderLeftColor: item.subject.color,
@@ -40,11 +46,14 @@ export function ScheduleScreen() {
                 },
               ]}
             >
-              <Text style={[typography.bodyMedium, { color: colors.text }]}>{item.title}</Text>
-              <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
-                {item.subject.name} · {item.dueLabel}
-              </Text>
-            </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[typography.bodyMedium, { color: colors.text }]}>{item.title}</Text>
+                <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
+                  {item.subject.name} · {item.dueLabel}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+            </Pressable>
           ))}
         </View>
       ))}
@@ -54,6 +63,9 @@ export function ScheduleScreen() {
 
 const styles = StyleSheet.create({
   row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     borderWidth: 1,
     borderLeftWidth: 4,
   },

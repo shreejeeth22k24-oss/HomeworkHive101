@@ -2,7 +2,13 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { ThemeMode, useAppTheme } from '../theme';
+import { useAuth } from '../context';
+import {
+  accessibleButtonProps,
+  AudienceMode,
+  ThemeMode,
+  useAppTheme,
+} from '../theme';
 
 const MODES: { key: ThemeMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { key: 'system', label: 'System', icon: 'phone-portrait-outline' },
@@ -10,8 +16,40 @@ const MODES: { key: ThemeMode; label: string; icon: keyof typeof Ionicons.glyphM
   { key: 'dark', label: 'Dark', icon: 'moon-outline' },
 ];
 
+const AUDIENCES: {
+  key: AudienceMode;
+  label: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  {
+    key: 'student',
+    label: 'Kids / Student',
+    subtitle: 'Warm colors, larger text & big tap targets',
+    icon: 'happy-outline',
+  },
+  {
+    key: 'parent_teacher',
+    label: 'Parent / Teacher',
+    subtitle: 'Clean, calm & scannable slate palette',
+    icon: 'clipboard-outline',
+  },
+];
+
 export function SettingsScreen() {
-  const { colors, spacing, radius, typography, mode, setMode } = useAppTheme();
+  const { user, signOut } = useAuth();
+  const {
+    colors,
+    spacing,
+    radius,
+    typography,
+    tapTargets,
+    primaryTapHeight,
+    mode,
+    setMode,
+    audience,
+    setAudience,
+  } = useAppTheme();
 
   return (
     <ScrollView
@@ -33,10 +71,71 @@ export function SettingsScreen() {
           <Ionicons name="school" size={26} color={colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[typography.heading, { color: colors.text }]}>HomeworkHive Student</Text>
-          <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
-            Offline-first starter workspace
+          <Text style={[typography.heading, { color: colors.text }]}>
+            {user?.name ?? 'HomeworkHive User'}
           </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
+            {user ? `${user.role.toUpperCase()} · ${user.subtitle}` : 'Offline-first workspace'}
+          </Text>
+        </View>
+      </View>
+
+      <View
+        style={[
+          styles.section,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radius.lg,
+            padding: spacing.lg,
+          },
+        ]}
+      >
+        <Text style={[typography.heading, { color: colors.text }]}>View Palette</Text>
+        <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
+          {AUDIENCES.map((option) => {
+            const selected = audience === option.key;
+            return (
+              <Pressable
+                key={option.key}
+                onPress={() => setAudience(option.key)}
+                {...accessibleButtonProps(option.label, option.subtitle)}
+                accessibilityState={{ selected }}
+                style={[
+                  styles.audienceOption,
+                  {
+                    minHeight: tapTargets.listRow,
+                    backgroundColor: selected ? colors.primarySoft : colors.background,
+                    borderColor: selected ? colors.primary : colors.border,
+                    borderRadius: radius.md,
+                    padding: spacing.md,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={option.icon}
+                  size={22}
+                  color={selected ? colors.primary : colors.textSecondary}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      typography.bodyMedium,
+                      { color: selected ? colors.primary : colors.text },
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                  <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                    {option.subtitle}
+                  </Text>
+                </View>
+                {selected ? (
+                  <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                ) : null}
+              </Pressable>
+            );
+          })}
         </View>
       </View>
 
@@ -59,9 +158,12 @@ export function SettingsScreen() {
               <Pressable
                 key={option.key}
                 onPress={() => setMode(option.key)}
+                {...accessibleButtonProps(`${option.label} theme`)}
+                accessibilityState={{ selected }}
                 style={[
                   styles.modeOption,
                   {
+                    minHeight: primaryTapHeight,
                     backgroundColor: selected ? colors.primarySoft : colors.background,
                     borderColor: selected ? colors.primary : colors.border,
                     borderRadius: radius.md,
@@ -86,6 +188,23 @@ export function SettingsScreen() {
           })}
         </View>
       </View>
+
+      <Pressable
+        onPress={signOut}
+        {...accessibleButtonProps('Switch role or sign out')}
+        style={[
+          styles.signOutBtn,
+          {
+            minHeight: primaryTapHeight,
+            backgroundColor: colors.dangerSoft,
+            borderColor: colors.danger,
+            borderRadius: radius.md,
+          },
+        ]}
+      >
+        <Ionicons name="log-out-outline" size={20} color={colors.danger} />
+        <Text style={[typography.button, { color: colors.danger }]}>Switch Role / Sign Out</Text>
+      </Pressable>
 
       <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
         HomeworkHive · v1.0.0
@@ -119,7 +238,21 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    borderWidth: 1,
+  },
+  audienceOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+  },
+  signOutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
     borderWidth: 1,
   },
 });

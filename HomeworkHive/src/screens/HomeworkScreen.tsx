@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { SAMPLE_ASSIGNMENTS } from '../data/sampleAssignments';
-import { useAppTheme } from '../theme';
-import { Assignment } from '../types';
+import { getAssignmentA11yLabel, useAppTheme } from '../theme';
+import { Assignment, RootStackParamList } from '../types';
 
 type Filter = 'all' | 'pending' | 'completed';
 
 export function HomeworkScreen() {
-  const { colors, spacing, radius, typography } = useAppTheme();
+  const { colors, spacing, radius, typography, tapTargets, hitSlop } = useAppTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [assignments, setAssignments] = useState<Assignment[]>(SAMPLE_ASSIGNMENTS);
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -52,9 +55,14 @@ export function HomeworkScreen() {
             <Pressable
               key={key}
               onPress={() => setFilter(key)}
+              hitSlop={hitSlop.sm}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
               style={[
                 styles.chip,
                 {
+                  minHeight: tapTargets.chip,
+                  justifyContent: 'center',
                   backgroundColor: active ? colors.primary : colors.surface,
                   borderColor: active ? colors.primary : colors.border,
                   borderRadius: radius.pill,
@@ -86,11 +94,11 @@ export function HomeworkScreen() {
         renderItem={({ item }) => {
           const done = item.status === 'completed';
           return (
-            <Pressable
-              onPress={() => toggleComplete(item.id)}
+            <View
               style={[
                 styles.card,
                 {
+                  minHeight: tapTargets.listRow,
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
                   borderRadius: radius.lg,
@@ -98,12 +106,23 @@ export function HomeworkScreen() {
                 },
               ]}
             >
-              <Ionicons
-                name={done ? 'checkmark-circle' : 'ellipse-outline'}
-                size={24}
-                color={done ? colors.success : colors.textSecondary}
-              />
-              <View style={{ flex: 1 }}>
+              <Pressable
+                onPress={() => toggleComplete(item.id)}
+                hitSlop={hitSlop.md}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: done }}
+                accessibilityLabel={getAssignmentA11yLabel(item.title, item.subject.name, item.dueLabel, done)}
+              >
+                <Ionicons
+                  name={done ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={24}
+                  color={done ? colors.success : colors.textSecondary}
+                />
+              </Pressable>
+              <Pressable
+                style={{ flex: 1 }}
+                onPress={() => navigation.navigate('AssignmentDetail', { assignmentId: item.id })}
+              >
                 <Text
                   style={[
                     typography.bodyMedium,
@@ -123,9 +142,9 @@ export function HomeworkScreen() {
                     {item.notes}
                   </Text>
                 ) : null}
-              </View>
+              </Pressable>
               {renderPriorityBadge(item.priority)}
-            </Pressable>
+            </View>
           );
         }}
       />

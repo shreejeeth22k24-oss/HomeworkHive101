@@ -1,25 +1,22 @@
 import React from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { DashboardScreen, HomeworkScreen, ScheduleScreen, SettingsScreen } from '../screens';
+import { useAuth } from '../context';
+import {
+  AssignmentDetailScreen,
+  CreateAssignmentScreen,
+  RoleSelectScreen,
+  SubmissionReviewScreen,
+} from '../screens';
 import { useAppTheme } from '../theme';
-import { RootTabParamList } from '../types';
+import { RootStackParamList } from '../types';
+import { RoleTabNavigator } from './RoleTabNavigator';
 
-const Tab = createBottomTabNavigator<RootTabParamList>();
-
-const TAB_ICONS: Record<
-  keyof RootTabParamList,
-  { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }
-> = {
-  Dashboard: { active: 'home', inactive: 'home-outline' },
-  Homework: { active: 'book', inactive: 'book-outline' },
-  Schedule: { active: 'calendar', inactive: 'calendar-outline' },
-  Settings: { active: 'settings', inactive: 'settings-outline' },
-};
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function AppNavigator() {
+  const { user } = useAuth();
   const { colors, isDark } = useAppTheme();
 
   const navigationTheme = {
@@ -37,28 +34,52 @@ export function AppNavigator() {
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
+      <Stack.Navigator
+        screenOptions={{
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.text,
           headerShadowVisible: false,
-          tabBarStyle: {
-            backgroundColor: colors.surface,
-            borderTopColor: colors.border,
-          },
-          tabBarActiveTintColor: colors.primary,
-          tabBarInactiveTintColor: colors.textSecondary,
-          tabBarIcon: ({ focused, color, size }) => {
-            const icon = TAB_ICONS[route.name];
-            return <Ionicons name={focused ? icon.active : icon.inactive} size={size} color={color} />;
-          },
-        })}
+          contentStyle: { backgroundColor: colors.background },
+        }}
       >
-        <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Dashboard' }} />
-        <Tab.Screen name="Homework" component={HomeworkScreen} options={{ title: 'Homework' }} />
-        <Tab.Screen name="Schedule" component={ScheduleScreen} options={{ title: 'Schedule' }} />
-        <Tab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
-      </Tab.Navigator>
+        {!user ? (
+          <Stack.Screen
+            name="RoleSelect"
+            component={RoleSelectScreen}
+            options={{ headerShown: false }}
+          />
+        ) : (
+          <>
+            <Stack.Screen name="MainTabs" options={{ headerShown: false }}>
+              {() => <RoleTabNavigator role={user.role} />}
+            </Stack.Screen>
+
+            <Stack.Screen
+              name="AssignmentDetail"
+              component={AssignmentDetailScreen}
+              options={{ title: 'Assignment Details' }}
+            />
+
+            {user.role === 'parent' || user.role === 'teacher' ? (
+              <Stack.Screen
+                name="SubmissionReview"
+                component={SubmissionReviewScreen}
+                options={{
+                  title: user.role === 'teacher' ? 'Submission Review' : 'Child Submission',
+                }}
+              />
+            ) : null}
+
+            {user.role === 'teacher' ? (
+              <Stack.Screen
+                name="CreateAssignment"
+                component={CreateAssignmentScreen}
+                options={{ title: 'New Assignment', presentation: 'modal' }}
+              />
+            ) : null}
+          </>
+        )}
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }
