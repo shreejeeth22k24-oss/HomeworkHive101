@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [93fdf4f] - 2026-12-31 14:04:55 IST
+
+- **Progression**: `bee4dee` --> `b193a54` --> `93fdf4f`
+- **Old Commit Hash**: `bee4dee`
+- **New Commit Hash**: `93fdf4f`
+- **Timestamp (IST)**: `2026-12-31 14:04:55 IST`
+- **Commit Message**: `feat(desktop): add standalone Electron Windows app packaging`
+
+### Progression Summary
+Added standalone Windows desktop packaging in `HomeworkHive/desktop/main.js` and `desktop/electron-builder.json`, serving the pre-bundled offline `dist/` output on an internal loopback server inside an isolated Electron window.
+Installed `electron` and `electron-builder`, added `desktop:start` and `desktop:build` scripts to `package.json`, and ignored `release/` in `HomeworkHive/.gitignore`.
+Configured `app.json` (`com.homeworkhive.app`) and `eas.json` (`development`, `preview` APK, `production` AAB profiles) for future Android builds.
+Verified the packaged `HomeworkHive.exe` (`239.4 MB`) launches cleanly as a standalone desktop window (`Title=HomeworkHive`).
+
+### Keylogger Report
+The newest `.log` file in `setup/keylogger/Windows/logs/` is `2026-12-31__14-04-24.log` (3 bytes, last modified `2026-12-31 14:04:24 IST`).
+Earlier session logs remain in that folder (`2026-12-31__13-00-02.log`, `2026-12-31__12-15-19.log`, `2026-12-31__12-00-09.log`, `2026-12-31__11-26-40.log`).
+Keylogger log contents were intentionally **not** read or summarized to avoid exposing potentially sensitive keystrokes.
+No keylogger logs were staged or committed.
+
+---
+
 ## [bee4dee] - 2026-12-31 13:22:47 IST
 
 - **Progression**: `646cf40` --> `0061785` --> `bee4dee`
