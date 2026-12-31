@@ -1,1 +1,5 @@
 .DS_Store
+*.apk
+*.aab
+*.log
+android/local.properties
