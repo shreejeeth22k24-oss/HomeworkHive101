@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb29aef] - 2026-12-31 14:19:42 IST
+
+- **Progression**: `93fdf4f` --> `e86ac72` --> `bb29aef`
+- **Old Commit Hash**: `93fdf4f`
+- **New Commit Hash**: `bb29aef`
+- **Timestamp (IST)**: `2026-12-31 14:19:42 IST`
+- **Commit Message**: `feat(branding): add custom HomeworkHive app icon and link EAS project`
+
+### Progression Summary
+Added a custom honey-amber honeycomb, open book, and checkmark/sparkle app icon across `HomeworkHive/assets/icon.png`, `android-icon-foreground.png`, `splash-icon.png`, and `favicon.png`.
+Updated `HomeworkHive/app.json` with a matching warm cream `#FFF7E6` splash and adaptive icon background, linked EAS project `65e6beb9-c91d-4bed-9678-f6440adcdba4` under `shreejeeth_16`, and triggered the `preview` Android APK cloud build.
+Updated `android`/`ios` scripts in `HomeworkHive/package.json` from `expo prebuild` (`expo run:android` / `expo run:ios`).
+
+### Keylogger Report
+The newest `.log` file in `setup/keylogger/Windows/logs/` is `2026-12-31__14-04-24.log` (398 bytes, last modified `2026-12-31 14:16:08 IST`).
+Earlier session logs remain in that folder (`2026-12-31__13-00-02.log`, `2026-12-31__12-15-19.log`, `2026-12-31__12-00-09.log`, `2026-12-31__11-26-40.log`).
+Keylogger log contents were intentionally **not** read or summarized to avoid exposing potentially sensitive keystrokes.
+No keylogger logs were staged or committed.
+
+---
+
 ## [93fdf4f] - 2026-12-31 14:04:55 IST
 
 - **Progression**: `bee4dee` --> `b193a54` --> `93fdf4f`
