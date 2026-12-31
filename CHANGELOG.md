@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bfd165a] - 2026-12-31 12:51:45 IST
+
+- **Progression**: `9ff319d` --> `452c474` --> `bfd165a`
+- **Old Commit Hash**: `9ff319d`
+- **New Commit Hash**: `bfd165a`
+- **Timestamp (IST)**: `2026-12-31 12:51:45 IST`
+- **Commit Message**: `feat(nav): add role-adaptive tabs, stack navigator, and accessible theme`
+
+### Progression Summary
+Added a dual-audience, WCAG-checked accessible design system in `HomeworkHive/src/theme/` with separate light/dark palettes, typography scales, radii, and tap targets for kids (`student`, 56dp primary targets) and parents/teachers (`parent_teacher`, 48dp targets).
+Installed `@react-navigation/native-stack` and built `AppNavigator` + `RoleTabNavigator` backed by `AuthContext` so bottom tabs, stack routes, and the theme adapt automatically for `student`, `parent`, and `teacher` roles.
+Added `RoleSelectScreen`, `AssignmentDetailScreen`, `SubmissionReviewScreen`, `CreateAssignmentScreen`, `ParentOverviewScreen`, and `TeacherClassesScreen`, and wired existing screens with role-based navigation and live palette switching.
+Verified `npx tsc --noEmit` exits cleanly (`0` errors) and all 12 core contrast pairs pass WCAG AA.
+
+### Keylogger Report
+The newest `.log` file in `setup/keylogger/Windows/logs/` is `2026-12-31__12-15-19.log` (670 bytes, last modified `2026-12-31 12:16:25 IST`).
+Two older session logs (`2026-12-31__12-00-09.log` and `2026-12-31__11-26-40.log`) remain present in that folder.
+Keylogger log contents were intentionally **not** read or summarized to avoid exposing potentially sensitive keystrokes.
+No keylogger logs were staged or committed.
+
+---
+
 ## [9ff319d] - 2026-12-31 12:41:53 IST
 
 - **Progression**: `754f6b5` --> `9ff319d`
