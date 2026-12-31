@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bee4dee] - 2026-12-31 13:22:47 IST
+
+- **Progression**: `646cf40` --> `0061785` --> `bee4dee`
+- **Old Commit Hash**: `646cf40`
+- **New Commit Hash**: `bee4dee`
+- **Timestamp (IST)**: `2026-12-31 13:22:47 IST`
+- **Commit Message**: `chore(web): add react-dom and react-native-web for Expo web preview`
+
+### Progression Summary
+Installed SDK 58-compatible `react-dom` and `react-native-web` via `npx expo install` in `HomeworkHive/`.
+Updated `HomeworkHive/package.json` and `HomeworkHive/package-lock.json` so `npm run web` / `npx expo start --web` serves the app on `http://localhost:8081`.
+Started the live Expo web dev server so the Student, Parent, and Teacher flows can be previewed in a browser.
+
+### Keylogger Report
+The newest `.log` file in `setup/keylogger/Windows/logs/` is `2026-12-31__13-00-02.log` (1 byte, last modified `2026-12-31 13:00:02 IST`).
+Earlier session logs remain in that folder (`2026-12-31__12-15-19.log`, `2026-12-31__12-00-09.log`, `2026-12-31__11-26-40.log`).
+Keylogger log contents were intentionally **not** read or summarized to avoid exposing potentially sensitive keystrokes.
+No keylogger logs were staged or committed.
+
+---
+
 ## [646cf40] - 2026-12-31 13:11:23 IST
 
 - **Progression**: `bfd165a` --> `354cc52` --> `646cf40`
