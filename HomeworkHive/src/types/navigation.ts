@@ -1,25 +1,33 @@
-/** Root stack navigator wrapping role selection, role tabs, and detail/modal routes. */
+/** Root stack navigator wrapping auth, role tabs, and detail/modal routes. */
 export type RootStackParamList = {
+  SignIn: undefined;
+  SignUp: undefined;
+  ForgotPassword: undefined;
   RoleSelect: undefined;
   MainTabs: undefined;
   AssignmentDetail: { assignmentId: string };
+  AssignmentForm: { assignmentId?: string } | undefined;
   SubmissionReview: { assignmentId: string };
   CreateAssignment: undefined;
+  ParentLink: undefined;
+  Notifications: undefined;
+  Messages: { assignmentId?: string } | undefined;
 };
 
 /** Bottom tabs for Student role. */
 export type StudentTabParamList = {
   Dashboard: undefined;
   Homework: undefined;
-  Schedule: undefined;
+  Rewards: undefined;
   Settings: undefined;
 };
 
 /** Bottom tabs for Parent role. */
 export type ParentTabParamList = {
   Overview: undefined;
-  Homework: undefined;
-  Schedule: undefined;
+  Oversight: undefined;
+  Rewards: undefined;
+  Messages: undefined;
   Settings: undefined;
 };
 
@@ -27,9 +35,8 @@ export type ParentTabParamList = {
 export type TeacherTabParamList = {
   Classes: undefined;
   Assignments: undefined;
-  Review: undefined;
+  Messages: undefined;
   Settings: undefined;
 };
 
-/** Backwards-compatible alias for student tabs. */
 export type RootTabParamList = StudentTabParamList;

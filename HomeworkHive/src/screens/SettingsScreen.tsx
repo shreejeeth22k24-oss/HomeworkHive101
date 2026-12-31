@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAuth } from '../context';
+import { useAuth, useData } from '../context';
+import { scheduleGentleReminder } from '../services';
 import {
   accessibleButtonProps,
   AudienceMode,
@@ -38,6 +39,8 @@ const AUDIENCES: {
 
 export function SettingsScreen() {
   const { user, signOut } = useAuth();
+  const { getStudentProfile } = useData();
+  const studentProfile = user?.role === 'student' ? getStudentProfile(user.id) : undefined;
   const {
     colors,
     spacing,
@@ -204,6 +207,47 @@ export function SettingsScreen() {
       >
         <Ionicons name="log-out-outline" size={20} color={colors.danger} />
         <Text style={[typography.button, { color: colors.danger }]}>Switch Role / Sign Out</Text>
+      </Pressable>
+
+      {studentProfile?.inviteCode ? (
+        <View
+          style={[
+            styles.section,
+            {
+              backgroundColor: colors.secondarySoft,
+              borderColor: colors.secondary,
+              borderRadius: radius.lg,
+              padding: spacing.lg,
+            },
+          ]}
+        >
+          <Text style={[typography.label, { color: colors.secondary }]}>PARENT LINK INVITE CODE</Text>
+          <Text style={[typography.display, { color: colors.text, letterSpacing: 2, marginTop: 4 }]}>
+            {studentProfile.inviteCode}
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 4 }]}>
+            Share this code with your parent so they can follow your progress.
+          </Text>
+        </View>
+      ) : null}
+
+      <Pressable
+        onPress={() => {
+          void scheduleGentleReminder('HomeworkHive Reminder', 'Time for a quick homework check-in!', 5);
+        }}
+        {...accessibleButtonProps('Send gentle test reminder')}
+        style={[
+          styles.signOutBtn,
+          {
+            minHeight: primaryTapHeight,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radius.md,
+          },
+        ]}
+      >
+        <Ionicons name="notifications-outline" size={20} color={colors.primary} />
+        <Text style={[typography.bodyMedium, { color: colors.text }]}>Test Gentle Reminder</Text>
       </Pressable>
 
       <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>

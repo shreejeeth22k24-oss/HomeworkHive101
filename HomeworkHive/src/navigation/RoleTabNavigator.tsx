@@ -5,8 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   DashboardScreen,
   HomeworkScreen,
+  MessagesScreen,
+  ParentOversightScreen,
   ParentOverviewScreen,
-  ScheduleScreen,
+  ParentRewardsScreen,
+  RewardsCatalogScreen,
   SettingsScreen,
   TeacherClassesScreen,
 } from '../screens';
@@ -29,7 +32,6 @@ type IconPair = {
 
 function useSharedTabOptions() {
   const { colors, tapTargets } = useAppTheme();
-
   return {
     headerStyle: { backgroundColor: colors.surface },
     headerTintColor: colors.text,
@@ -52,53 +54,17 @@ function renderIcon(pair: IconPair) {
   );
 }
 
-const STUDENT_ICONS: Record<keyof StudentTabParamList, IconPair> = {
-  Dashboard: { active: 'home', inactive: 'home-outline' },
-  Homework: { active: 'book', inactive: 'book-outline' },
-  Schedule: { active: 'calendar', inactive: 'calendar-outline' },
-  Settings: { active: 'settings', inactive: 'settings-outline' },
-};
-
-const PARENT_ICONS: Record<keyof ParentTabParamList, IconPair> = {
-  Overview: { active: 'stats-chart', inactive: 'stats-chart-outline' },
-  Homework: { active: 'checkmark-done', inactive: 'checkmark-done-outline' },
-  Schedule: { active: 'calendar', inactive: 'calendar-outline' },
-  Settings: { active: 'settings', inactive: 'settings-outline' },
-};
-
-const TEACHER_ICONS: Record<keyof TeacherTabParamList, IconPair> = {
-  Classes: { active: 'easel', inactive: 'easel-outline' },
-  Assignments: { active: 'book', inactive: 'book-outline' },
-  Review: { active: 'clipboard', inactive: 'clipboard-outline' },
-  Settings: { active: 'settings', inactive: 'settings-outline' },
-};
-
 export function RoleTabNavigator({ role }: { role: UserRole }) {
   const sharedOptions = useSharedTabOptions();
 
   if (role === 'parent') {
     return (
       <ParentTab.Navigator screenOptions={sharedOptions}>
-        <ParentTab.Screen
-          name="Overview"
-          component={ParentOverviewScreen}
-          options={{ title: 'Overview', tabBarIcon: renderIcon(PARENT_ICONS.Overview) }}
-        />
-        <ParentTab.Screen
-          name="Homework"
-          component={HomeworkScreen}
-          options={{ title: 'Child Tasks', tabBarIcon: renderIcon(PARENT_ICONS.Homework) }}
-        />
-        <ParentTab.Screen
-          name="Schedule"
-          component={ScheduleScreen}
-          options={{ title: 'Deadlines', tabBarIcon: renderIcon(PARENT_ICONS.Schedule) }}
-        />
-        <ParentTab.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={{ title: 'Settings', tabBarIcon: renderIcon(PARENT_ICONS.Settings) }}
-        />
+        <ParentTab.Screen name="Overview" component={ParentOverviewScreen} options={{ title: 'Overview', tabBarIcon: renderIcon({ active: 'stats-chart', inactive: 'stats-chart-outline' }) }} />
+        <ParentTab.Screen name="Oversight" component={ParentOversightScreen} options={{ title: 'Work', tabBarIcon: renderIcon({ active: 'checkmark-done', inactive: 'checkmark-done-outline' }) }} />
+        <ParentTab.Screen name="Rewards" component={ParentRewardsScreen} options={{ title: 'Rewards', tabBarIcon: renderIcon({ active: 'gift', inactive: 'gift-outline' }) }} />
+        <ParentTab.Screen name="Messages" component={MessagesScreen} options={{ title: 'Chat', tabBarIcon: renderIcon({ active: 'chatbubbles', inactive: 'chatbubbles-outline' }) }} />
+        <ParentTab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings', tabBarIcon: renderIcon({ active: 'settings', inactive: 'settings-outline' }) }} />
       </ParentTab.Navigator>
     );
   }
@@ -106,52 +72,20 @@ export function RoleTabNavigator({ role }: { role: UserRole }) {
   if (role === 'teacher') {
     return (
       <TeacherTab.Navigator screenOptions={sharedOptions}>
-        <TeacherTab.Screen
-          name="Classes"
-          component={TeacherClassesScreen}
-          options={{ title: 'Classes', tabBarIcon: renderIcon(TEACHER_ICONS.Classes) }}
-        />
-        <TeacherTab.Screen
-          name="Assignments"
-          component={HomeworkScreen}
-          options={{ title: 'Assignments', tabBarIcon: renderIcon(TEACHER_ICONS.Assignments) }}
-        />
-        <TeacherTab.Screen
-          name="Review"
-          component={ScheduleScreen}
-          options={{ title: 'Calendar', tabBarIcon: renderIcon(TEACHER_ICONS.Review) }}
-        />
-        <TeacherTab.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={{ title: 'Settings', tabBarIcon: renderIcon(TEACHER_ICONS.Settings) }}
-        />
+        <TeacherTab.Screen name="Classes" component={TeacherClassesScreen} options={{ title: 'Classes', tabBarIcon: renderIcon({ active: 'easel', inactive: 'easel-outline' }) }} />
+        <TeacherTab.Screen name="Assignments" component={HomeworkScreen} options={{ title: 'Tasks', tabBarIcon: renderIcon({ active: 'book', inactive: 'book-outline' }) }} />
+        <TeacherTab.Screen name="Messages" component={MessagesScreen} options={{ title: 'Chat', tabBarIcon: renderIcon({ active: 'chatbubbles', inactive: 'chatbubbles-outline' }) }} />
+        <TeacherTab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings', tabBarIcon: renderIcon({ active: 'settings', inactive: 'settings-outline' }) }} />
       </TeacherTab.Navigator>
     );
   }
 
   return (
     <StudentTab.Navigator screenOptions={sharedOptions}>
-      <StudentTab.Screen
-        name="Dashboard"
-        component={DashboardScreen}
-        options={{ title: 'Dashboard', tabBarIcon: renderIcon(STUDENT_ICONS.Dashboard) }}
-      />
-      <StudentTab.Screen
-        name="Homework"
-        component={HomeworkScreen}
-        options={{ title: 'Homework', tabBarIcon: renderIcon(STUDENT_ICONS.Homework) }}
-      />
-      <StudentTab.Screen
-        name="Schedule"
-        component={ScheduleScreen}
-        options={{ title: 'Schedule', tabBarIcon: renderIcon(STUDENT_ICONS.Schedule) }}
-      />
-      <StudentTab.Screen
-        name="Settings"
-        component={SettingsScreen}
-        options={{ title: 'Settings', tabBarIcon: renderIcon(STUDENT_ICONS.Settings) }}
-      />
+      <StudentTab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Today', tabBarIcon: renderIcon({ active: 'home', inactive: 'home-outline' }) }} />
+      <StudentTab.Screen name="Homework" component={HomeworkScreen} options={{ title: 'Homework', tabBarIcon: renderIcon({ active: 'book', inactive: 'book-outline' }) }} />
+      <StudentTab.Screen name="Rewards" component={RewardsCatalogScreen} options={{ title: 'Rewards', tabBarIcon: renderIcon({ active: 'star', inactive: 'star-outline' }) }} />
+      <StudentTab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings', tabBarIcon: renderIcon({ active: 'settings', inactive: 'settings-outline' }) }} />
     </StudentTab.Navigator>
   );
 }

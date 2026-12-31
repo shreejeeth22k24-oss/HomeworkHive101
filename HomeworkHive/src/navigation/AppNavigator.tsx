@@ -5,8 +5,15 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context';
 import {
   AssignmentDetailScreen,
+  AssignmentFormScreen,
   CreateAssignmentScreen,
+  ForgotPasswordScreen,
+  MessagesScreen,
+  NotificationsScreen,
+  ParentLinkScreen,
   RoleSelectScreen,
+  SignInScreen,
+  SignUpScreen,
   SubmissionReviewScreen,
 } from '../screens';
 import { useAppTheme } from '../theme';
@@ -43,39 +50,33 @@ export function AppNavigator() {
         }}
       >
         {!user ? (
-          <Stack.Screen
-            name="RoleSelect"
-            component={RoleSelectScreen}
-            options={{ headerShown: false }}
-          />
+          <>
+            <Stack.Screen name="SignIn" component={SignInScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="SignUp" component={SignUpScreen} options={{ title: 'Create Account' }} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: 'Reset Password' }} />
+            <Stack.Screen name="RoleSelect" component={RoleSelectScreen} options={{ title: 'Choose Role' }} />
+          </>
         ) : (
           <>
             <Stack.Screen name="MainTabs" options={{ headerShown: false }}>
               {() => <RoleTabNavigator role={user.role} />}
             </Stack.Screen>
-
-            <Stack.Screen
-              name="AssignmentDetail"
-              component={AssignmentDetailScreen}
-              options={{ title: 'Assignment Details' }}
-            />
-
+            <Stack.Screen name="AssignmentDetail" component={AssignmentDetailScreen} options={{ title: 'Assignment Details' }} />
+            <Stack.Screen name="AssignmentForm" component={AssignmentFormScreen} options={{ title: 'Assignment', presentation: 'modal' }} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Gentle Alerts' }} />
+            <Stack.Screen name="Messages" component={MessagesScreen} options={{ title: 'Messages' }} />
+            {user.role === 'parent' ? (
+              <Stack.Screen name="ParentLink" component={ParentLinkScreen} options={{ title: 'Link Child Account' }} />
+            ) : null}
             {user.role === 'parent' || user.role === 'teacher' ? (
               <Stack.Screen
                 name="SubmissionReview"
                 component={SubmissionReviewScreen}
-                options={{
-                  title: user.role === 'teacher' ? 'Submission Review' : 'Child Submission',
-                }}
+                options={{ title: user.role === 'teacher' ? 'Submission Review' : 'Child Submission' }}
               />
             ) : null}
-
             {user.role === 'teacher' ? (
-              <Stack.Screen
-                name="CreateAssignment"
-                component={CreateAssignmentScreen}
-                options={{ title: 'New Assignment', presentation: 'modal' }}
-              />
+              <Stack.Screen name="CreateAssignment" component={CreateAssignmentScreen} options={{ title: 'Post Class Assignment', presentation: 'modal' }} />
             ) : null}
           </>
         )}

@@ -1,3 +1,3 @@
 export * from './auth';
-export * from './homework';
+export * from './models';
 export * from './navigation';

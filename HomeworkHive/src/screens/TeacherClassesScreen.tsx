@@ -4,18 +4,18 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
-import { SAMPLE_ASSIGNMENTS } from '../data/sampleAssignments';
+import { ProgressBar } from '../components';
+import { useData } from '../context';
 import { accessibleButtonProps, useAppTheme } from '../theme';
 import { RootStackParamList } from '../types';
-
-const CLASSES = [
-  { id: 'c-1', name: 'Grade 7A · Mathematics', students: 28, pendingReviews: 4 },
-  { id: 'c-2', name: 'Grade 7B · Physics', students: 26, pendingReviews: 2 },
-];
+import { computeAssignmentSummary, isAssignmentOverdue } from '../utils/homeworkLogic';
 
 export function TeacherClassesScreen() {
+  const { subjects, assignments } = useData();
   const { colors, spacing, radius, typography, primaryTapHeight, tapTargets } = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const flaggedMissing = assignments.filter((a) => isAssignmentOverdue(a));
 
   return (
     <ScrollView
@@ -24,86 +24,75 @@ export function TeacherClassesScreen() {
     >
       <Pressable
         onPress={() => navigation.navigate('CreateAssignment')}
-        {...accessibleButtonProps('Create new assignment')}
-        style={[
-          styles.createBtn,
-          {
-            minHeight: primaryTapHeight,
-            backgroundColor: colors.primary,
-            borderRadius: radius.md,
-          },
-        ]}
+        {...accessibleButtonProps('Post class assignment')}
+        style={[styles.createBtn, { minHeight: primaryTapHeight, backgroundColor: colors.primary, borderRadius: radius.md }]}
       >
         <Ionicons name="add-circle-outline" size={22} color={colors.primaryText} />
-        <Text style={[typography.button, { color: colors.primaryText }]}>New Assignment</Text>
+        <Text style={[typography.button, { color: colors.primaryText }]}>Post Class Assignment</Text>
       </Pressable>
 
       <View style={{ gap: spacing.sm }}>
-        <Text style={[typography.heading, { color: colors.text }]}>My Classes</Text>
-        {CLASSES.map((cls) => (
-          <View
-            key={cls.id}
-            style={[
-              styles.card,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.lg,
-              },
-            ]}
-          >
-            <Text style={[typography.bodyMedium, { color: colors.text }]}>{cls.name}</Text>
-            <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
-              {cls.students} students · {cls.pendingReviews} submissions to review
-            </Text>
-          </View>
-        ))}
+        <Text style={[typography.heading, { color: colors.text }]}>My Subjects & Completion</Text>
+        {subjects.map((subject) => {
+          const subjectTasks = assignments.filter((a) => (a.subjectId ?? a.subject.id) === subject.id);
+          const summary = computeAssignmentSummary(subjectTasks);
+          return (
+            <View
+              key={subject.id}
+              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md, padding: spacing.lg, gap: spacing.xs }]}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={[typography.bodyMedium, { color: colors.text }]}>{subject.name}</Text>
+                <Text style={[typography.label, { color: subject.color }]}>{summary.completionRate}% complete</Text>
+              </View>
+              <ProgressBar percent={summary.completionRate} color={subject.color} height={8} />
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                {summary.total} assignments · {summary.overdue} overdue
+              </Text>
+            </View>
+          );
+        })}
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Text style={[typography.heading, { color: colors.text }]}>Quick Review</Text>
-        {SAMPLE_ASSIGNMENTS.slice(0, 3).map((item) => (
-          <Pressable
-            key={item.id}
-            onPress={() => navigation.navigate('SubmissionReview', { assignmentId: item.id })}
-            style={[
-              styles.row,
-              {
-                minHeight: tapTargets.listRow,
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                padding: spacing.md,
-              },
-            ]}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={[typography.bodyMedium, { color: colors.text }]}>{item.title}</Text>
-              <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {item.subject.name} · {item.dueLabel}
-              </Text>
+        <Text style={[typography.heading, { color: colors.danger }]}>
+          Flagged Missing Work ({flaggedMissing.length})
+        </Text>
+        {flaggedMissing.length === 0 ? (
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>No overdue work flagged.</Text>
+        ) : (
+          flaggedMissing.map((item) => (
+            <View
+              key={item.id}
+              style={[styles.row, { minHeight: tapTargets.listRow, backgroundColor: colors.surface, borderColor: colors.danger, borderRadius: radius.md, padding: spacing.md }]}
+            >
+              <Pressable
+                style={{ flex: 1 }}
+                onPress={() => navigation.navigate('AssignmentDetail', { assignmentId: item.id })}
+              >
+                <Text style={[typography.bodyMedium, { color: colors.text }]}>{item.title}</Text>
+                <Text style={[typography.caption, { color: colors.danger }]}>
+                  {item.subject.name} · {item.dueLabel}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => navigation.navigate('Messages', { assignmentId: item.id })}
+                style={[styles.msgBtn, { backgroundColor: colors.primarySoft, borderRadius: radius.sm }]}
+              >
+                <Ionicons name="chatbubble-outline" size={18} color={colors.primary} />
+                <Text style={[typography.caption, { color: colors.primary, fontWeight: '700' }]}>Message</Text>
+              </Pressable>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-          </Pressable>
-        ))}
+          ))
+        )}
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  createBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
+  createBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   card: { borderWidth: 1 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderWidth: 1,
-  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
+  msgBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 8 },
 });
