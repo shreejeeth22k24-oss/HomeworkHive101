@@ -21,6 +21,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -29,7 +31,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/utils/__tests__/homeworkLogic.test.mjs"
+    "test": "node --experimental-strip-types --test src/utils/__tests__/homeworkLogic.test.mjs",
+    "desktop:start": "npx electron desktop/main.js",
+    "desktop:build": "npx expo export --platform web && npx electron-builder --config desktop/electron-builder.json --win portable"
   },
   "private": true
 }

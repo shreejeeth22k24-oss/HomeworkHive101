@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Desktop build artifacts
+release/
+
 # Native
 .kotlin/
 *.orig.*

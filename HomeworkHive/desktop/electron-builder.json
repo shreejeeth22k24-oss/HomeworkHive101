@@ -1,0 +1,29 @@
+{
+  "appId": "com.homeworkhive.desktop",
+  "productName": "HomeworkHive",
+  "extraMetadata": {
+    "main": "desktop/main.js"
+  },
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "desktop/main.js",
+    "dist/**/*",
+    "assets/icon.png",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "assets/icon.png",
+    "signAndEditExecutable": false
+  },
+  "portable": {
+    "artifactName": "HomeworkHive-${version}.exe"
+  }
+}
